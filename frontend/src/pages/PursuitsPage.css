@@ -1,0 +1,95 @@
+.pursuits header, .pursuit-dialog footer, .pursuit-actions, .pursuit-summary, .pursuit-skills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.pursuits header { justify-content: space-between; }
+.pursuits button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  font-size: .875rem;
+  font-weight: 550;
+  border-radius: .5rem;
+}
+.pursuits button:hover { background: var(--wash); }
+.pursuits button:active { font-weight: 700; background: white; }
+.pursuit-button { border: 1px solid var(--ink); }
+.pursuit-empty, .pursuit-list {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--ink);
+}
+.pursuit-empty { padding-top: 2rem; }
+.pursuit-empty p { margin: .75rem 0 1.5rem; max-width: 48ch; }
+.pursuit-empty a { font-size: .9rem; }
+.pursuit-list > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .625rem;
+  padding-block: 1.375rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.pursuit-summary h2 { line-height: 1.3; }
+.pursuit-summary a::after { content: ""; position: absolute; inset: 0; }
+.pursuit-summary a:focus-visible::after { outline: 2px solid var(--ink); }
+.pursuit-summary a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.pursuit-status, .pursuit-skills li {
+  padding: .2rem .625rem;
+  border-radius: .375rem;
+  font-size: .8125rem;
+}
+.pursuit-status { border: 1px solid var(--line); font-weight: 550; }
+.pursuit-actions { position: relative; gap: 0; }
+.pursuit-actions button { width: 2.75rem; padding: 0; color: var(--muted); }
+.pursuit-actions button:hover { color: var(--ink); }
+.pursuit-list p, .pursuit-skills { grid-column: 1 / -1; }
+.pursuit-list p { white-space: pre-wrap; font-size: .9375rem; }
+.pursuit-skills { gap: .4rem; margin-top: .25rem; }
+.pursuit-skills li { background: var(--wash); }
+
+body:has(.pursuit-dialog[open]) { overflow: hidden; }
+.pursuit-dialog {
+  width: min(32rem, 100% - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border-radius: .875rem;
+  color: var(--ink);
+  background: white;
+  overflow-wrap: anywhere;
+}
+.pursuit-dialog::backdrop { background: rgb(0 0 0 / 35%); }
+.pursuit-dialog > p { margin-top: .625rem; font-size: .9rem; }
+.pursuit-dialog fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.pursuit-dialog label { font-size: .875rem; font-weight: 550; }
+.pursuit-dialog :is(input, textarea, select) {
+  display: block;
+  margin-top: .375rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .625rem .75rem;
+  font-weight: 400;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: .5rem;
+}
+.pursuit-dialog :is(input, textarea, select):focus { outline: 1px solid black; outline-offset: 0; }
+.pursuit-dialog textarea { resize: vertical; }
+.pursuit-dialog footer { justify-content: flex-end; margin-top: 1.75rem; gap: .375rem; }
+@media (max-width: 36rem) {
+  .pursuit-summary { align-items: flex-start; flex-direction: column; gap: .5rem; }
+  .pursuit-actions { align-self: start; }
+  .pursuit-dialog footer button { padding-inline: .75rem; }
+}

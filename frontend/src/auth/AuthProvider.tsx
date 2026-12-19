@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { ApiError, authApi, type User } from "../api/auth";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { authApi, type User } from "../api/auth";
+import { ApiError, request } from "../api/request";
 import { AuthContext } from "./AuthContext";
 
 type Session = { token: string; user: User; expiresAt: number };
@@ -7,6 +8,20 @@ type Session = { token: string; user: User; expiresAt: number };
 export function AuthProvider({ children }: { children: ReactNode }) {
   // Keep tokens in memory; reloading the app requires signing in again.
   const [session, setSession] = useState<Session | null>(null);
+
+  const api = useCallback(async <T,>(path: string, options: RequestInit = {}) => {
+    if (!session) throw new ApiError("Please sign in.", 401);
+    const headers = new Headers(options.headers);
+    headers.set("Authorization", `Bearer ${session.token}`);
+    try {
+      return await request<T>(path, { ...options, headers });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setSession(current => current === session ? null : current);
+      }
+      throw error;
+    }
+  }, [session]);
 
   useEffect(() => {
     if (!session) return;
@@ -53,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user: session?.user ?? null, login, signup, logout }}>
+    <AuthContext.Provider value={{ user: session?.user ?? null, api, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );

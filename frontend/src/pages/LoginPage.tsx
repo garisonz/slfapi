@@ -10,8 +10,8 @@ export default function LoginPage() {
 
   return (
     <section className="auth-page" aria-labelledby="login-heading">
-      <h1 id="login-heading">Sign in</h1>
-      <p>Access your private account.</p>
+      <h1 id="login-heading">Welcome back</h1>
+      <p>Sign in to your account to continue.</p>
       <AuthForm mode="login" authenticate={login} />
     </section>
   );

@@ -11,7 +11,7 @@ export default function SignupPage() {
   return (
     <section className="auth-page" aria-labelledby="signup-heading">
       <h1 id="signup-heading">Create an account</h1>
-      <p>Sign up to get your own private account.</p>
+      <p>Set up your private space for pursuits and insights.</p>
       <AuthForm mode="signup" authenticate={signup} />
     </section>
   );

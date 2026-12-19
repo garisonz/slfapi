@@ -1,48 +1,16 @@
-import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 from alembic import command
 from alembic.config import Config
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
 
 from auth import hash_token, password_hasher
-from database import Base, get_db
-from main import app
 from models import AuthSession, User
 
 PASSWORD = "a-long-test-password"
-
-
-@pytest.fixture
-def client():
-    # Set TEST_DATABASE_URL only to a disposable PostgreSQL database.
-    url = os.getenv("TEST_DATABASE_URL", "sqlite://")
-    options = (
-        {"connect_args": {"check_same_thread": False}, "poolclass": StaticPool}
-        if url == "sqlite://" else {}
-    )
-    engine = create_engine(url, **options)
-    Base.metadata.create_all(engine)
-    with engine.connect() as connection:
-        transaction = connection.begin()
-
-        def override_db():
-            with Session(bind=connection, join_transaction_mode="create_savepoint") as db:
-                yield db
-
-        app.dependency_overrides[get_db] = override_db
-        try:
-            with TestClient(app) as test_client:
-                yield test_client, connection
-        finally:
-            app.dependency_overrides.clear()
-            transaction.rollback()
-    engine.dispose()
 
 
 def register(client, email="alice@example.com"):

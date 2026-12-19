@@ -1,8 +1,10 @@
 import { createContext, useContext } from "react";
 import type { User } from "../api/auth";
+import type { request } from "../api/request";
 
 type AuthContextValue = {
   user: User | null;
+  api: typeof request;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;

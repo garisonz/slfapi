@@ -22,21 +22,25 @@ PostgreSQL data persists in the `db-data` Docker volume.
 The frontend uses [React Router](https://reactrouter.com/start/declarative/routing)
 to give each screen its own URL:
 
-| URL | Page component | Access |
-| --- | --- | --- |
-| `/login` | `LoginPage.tsx` | Public |
-| `/signup` | `SignupPage.tsx` | Public |
-| `/dashboard` | `DashboardPage.tsx` | Signed in |
-| `/account` | `AccountPage.tsx` | Signed in |
+| Page | URL | Page component | Access |
+| --- | --- | --- | --- |
+| Sign in | `/login` | `LoginPage.tsx` | Public |
+| Create account | `/signup` | `SignupPage.tsx` | Public |
+| Overview | `/dashboard` | `DashboardPage.tsx` | Signed in |
+| Pursuits | `/pursuits` | `PursuitsPage.tsx` | Signed in |
+| Insights | `/insights` | `InsightsPage.tsx` | Signed in |
+| Profile | `/account` | `AccountPage.tsx` | Signed in |
+| Concept Guide | `/concept-guide` | `ConceptGuidePage.tsx` | Signed in |
 
 Create new screens in `frontend/src/pages/` and add their routes in
 `frontend/src/App.tsx`. Put private routes inside the existing `ProtectedRoute`
-group. Shared UI such as `Navbar`, `Button`, and `AuthForm` lives in
+group. Add sidebar and breadcrumb links to `frontend/src/navigation.ts`.
+Shared UI such as `Navbar`, `Button`, and `AuthForm` lives in
 `frontend/src/components/`. Auth state lives in `frontend/src/auth/`, and account
 API calls live in `frontend/src/api/auth.ts`.
 
 Signed-out users visiting a private page are sent to `/login`, then returned to
-that page after signing in. `/` opens the dashboard when signed in and the login
+that page after signing in. `/` opens Overview when signed in and the login
 page otherwise. Unknown URLs show a page-not-found message. Sessions remain in
 memory, so reloading a private page requires signing in again. Backend
 authentication still enforces access to private data.
@@ -44,6 +48,38 @@ authentication still enforces access to private data.
 When hosting the built frontend, configure the web server to serve `index.html`
 for client-side routes such as `/account`; Vite's development server handles
 this automatically.
+
+## Pursuits
+
+Open **Pursuits** and select **Create pursuit**. Enter a name, an optional
+objective, a status, and optional skills separated by commas. Use the pencil
+to edit or archive a pursuit. The trash button asks before permanently deleting it.
+
+The API requires the same bearer token as the account endpoints. Each user
+can only access their own pursuits. An unknown or unowned ID returns 404.
+
+| Method | Route | Action |
+| --- | --- | --- |
+| GET | `/api/v1/pursuits` | List your pursuits, newest first |
+| POST | `/api/v1/pursuits` | Create a pursuit |
+| GET | `/api/v1/pursuits/{id}` | Read one pursuit |
+| PUT | `/api/v1/pursuits/{id}` | Replace the editable fields |
+| DELETE | `/api/v1/pursuits/{id}` | Permanently delete a pursuit |
+
+POST and PUT accept the following JSON.
+
+```json
+{
+  "name": "Piano",
+  "objective": "Learn ten songs",
+  "status": "active",
+  "skills": ["Rhythm", "Sight reading"]
+}
+```
+
+Only `name` is required. Missing fields default to an empty objective, an empty
+skills list and `active` status, including on PUT. Other statuses are `paused`,
+`completed` and `archived`.
 
 ## Account API
 

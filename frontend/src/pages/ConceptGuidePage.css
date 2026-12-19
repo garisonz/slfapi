@@ -1,0 +1,62 @@
+.guide { container-type: inline-size; }
+.guide table {
+  width: 100%;
+  margin-top: 2.75rem;
+  border-top: 1px solid var(--ink);
+  text-align: left;
+  font-size: .875rem;
+  line-height: 1.55;
+}
+.guide th, .guide td { padding: 1.25rem .75rem; vertical-align: top; }
+.guide th:first-child { padding-left: 0; }
+.guide th, .guide .meaning { font-weight: 580; }
+.guide thead { border-bottom: 1px solid var(--line); }
+.guide thead th {
+  padding-block: 1rem;
+  font: 500 .75rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .055em;
+  color: var(--muted);
+}
+.guide thead th:first-child { width: 20%; }
+.guide thead th:nth-child(2) { width: 27%; }
+.guide tbody { border-bottom: 1px solid var(--line); }
+.guide .usage { color: #555; }
+.guide .open { text-align: right; white-space: nowrap; padding-right: 0; }
+.guide button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.75rem;
+  gap: .3rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  padding: .45rem .65rem;
+  font-size: .8125rem;
+  font-weight: 500;
+}
+.guide button:hover { border-color: var(--muted); }
+.guide button:is(:active, [aria-expanded="true"]) { font-weight: 700; }
+.guide button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.guide .example { background: var(--wash); padding: 1.25rem; }
+.guide .example p { margin: .375rem 0 .875rem; color: #444; max-width: 72ch; }
+
+@container (max-width: 43rem) {
+  .guide table, .guide tbody { display: block; }
+  .guide table { margin-top: 2rem; }
+  .guide thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .guide .concept-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .25rem .75rem;
+    align-items: center;
+    padding-block: 1rem;
+  }
+  .guide .concept-row > * { padding: 0; }
+  .guide .concept-row th { font-size: 1.0625rem; }
+  .guide .open { grid-area: 1 / 2; }
+  .guide .meaning, .guide .usage { grid-column: 1 / -1; }
+  .guide button { min-height: 2.75rem; }
+  .guide tr:not([hidden]):has(.example), .guide .example { display: block; }
+  .guide .example { margin-bottom: 1rem; border-radius: .625rem; }
+}

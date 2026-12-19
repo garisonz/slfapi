@@ -1,0 +1,100 @@
+.workspace {
+  display: grid;
+  grid-template-columns: clamp(14.5rem, 20vw, 17rem) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.workspace main {
+  width: min(100%, 69rem);
+  margin: 0 auto;
+  padding: clamp(3.5rem, 7vw, 6rem) clamp(2rem, 6vw, 5.5rem);
+}
+
+.sidebar { position: sticky; top: 0; height: 100dvh; border-right: 1px solid var(--line); }
+.mobile-header, .sidebar .close-drawer { display: none; }
+.sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  padding: 2.5rem 1.25rem 1.25rem;
+  background: white;
+}
+
+.sidebar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 .875rem 3.25rem;
+}
+
+.sidebar-panel nav { display: grid; gap: .25rem; padding-bottom: 2rem; }
+.sidebar-panel .eyebrow { margin: 0 .875rem .625rem; font-size: .6875rem; }
+.sidebar-panel nav a, .sidebar-panel button, .mobile-header button, .sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  color: #525252;
+  font-size: .9rem;
+  font-weight: 500;
+  border-radius: .45rem;
+  min-height: 2.75rem;
+  padding: 0 .875rem;
+}
+.sidebar-panel button, .mobile-header button { justify-content: center; padding: 0; width: 2.75rem; }
+.sidebar-panel nav a:hover, .sidebar-panel button:hover, .sidebar-user:hover,
+.mobile-header button:hover { background: var(--wash); color: black; }
+.sidebar-panel nav a:is(:active, [aria-current="page"]) {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+}
+.sidebar-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.sidebar-user { padding: 0 .25rem; gap: .625rem; color: var(--ink); font-size: .8125rem; }
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+.sidebar-user span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-footer [role="alert"] { grid-column: 1 / -1; }
+.sidebar-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: min(19rem, 88vw);
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+}
+.sidebar-drawer::backdrop { background: rgb(0 0 0 / 40%); }
+body:has(.sidebar-drawer[open]) { overflow: hidden; }
+
+@media (max-width: 48rem) {
+  .workspace { display: block; }
+  .workspace main { padding: 2rem 1.375rem 3rem; }
+  .sidebar { display: none; }
+  .mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .75rem .875rem .75rem 1.375rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .sidebar-panel { padding-top: .75rem; }
+  .sidebar-heading { margin: 0 0 2.5rem .75rem; }
+}
