@@ -27,6 +27,7 @@ export type Reflection = Entry & {
 export type Repository = Pursuit & {
   readme: string; active_branch: string;
   branches: Branch[]; commits: Commit[]; issues: Issue[];
+  routine_commit_ids: string[];
   milestones: Milestone[]; releases: Release[]; reflections: Reflection[];
 };
 
@@ -53,3 +54,9 @@ export const displayDate = (value: string) =>
   new Date(value.length === 10 ? value + "T00:00:00" : value).toLocaleDateString(undefined, {
     year: "numeric", month: "short", day: "numeric",
   });
+
+export function formatDuration(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return [hours || !minutes ? hours + "h" : "", remainder ? remainder + "m" : ""].filter(Boolean).join(" ");
+}

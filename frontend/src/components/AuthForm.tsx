@@ -76,7 +76,7 @@ export default function AuthForm({ mode, authenticate }: AuthFormProps) {
         <ArrowRight size={18} aria-hidden="true" />
       </Button>
       <p className="form-footer">
-        {isSignup ? "Already have an account? " : "New to SELF API? "}
+        {isSignup ? "Already have an account? " : "New to slfapi? "}
         <Link to={isSignup ? "/login" : "/signup"} state={location.state}>
           {isSignup ? "Sign in" : "Create an account"}
         </Link>

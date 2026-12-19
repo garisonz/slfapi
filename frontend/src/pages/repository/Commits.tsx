@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { displayDate, onBranch, splitSkills, type Commit, type RepoProps } from "../../api/repository";
 import { Editor, Empty, GoalLinks, SkillField, Skills } from "./Controls";
 
@@ -47,11 +47,18 @@ function CommitEditor({ repo, save, busy, item, close }: RepoProps & {
 
 export default function Commits(props: RepoProps) {
   const { repo, busy, save } = props;
-  const [editor, setEditor] = useState("");
+  const [params, setParams] = useSearchParams();
+  const [editing, setEditing] = useState("");
+  const editor = params.has("new") ? "new" : editing;
+  function setEditor(value: string) {
+    if (params.has("new")) setParams({}, { replace: true });
+    setEditing(value);
+  }
   const [removing, setRemoving] = useState("");
   const [query, setQuery] = useState("");
   const [branch, setBranch] = useState("");
   const commits = branch ? onBranch(repo, branch) : repo.commits;
+  const fromRoutine = new Set(repo.routine_commit_ids);
   const matches = commits.filter(c => [
     c.title, c.notes, c.hash, c.branch, ...c.skills,
     ...repo.milestones.filter(m => c.milestone_ids.includes(m.id)).map(m => m.title),
@@ -78,6 +85,7 @@ export default function Commits(props: RepoProps) {
       <div className="repo-meta">
         <code>{c.hash}</code><time dateTime={c.created_at}>{displayDate(c.created_at)}</time>
         <span>{c.duration} min</span><span>{c.branch}</span>
+        {fromRoutine.has(c.id) && <Link className="repo-link" to={`/pursuits/${repo.id}/routines`}>Routine</Link>}
         <GoalLinks repo={repo} ids={c.milestone_ids} />
       </div>
       {editor === c.id ? <CommitEditor {...props} item={c} close={() => setEditor("")} /> : <>
@@ -85,7 +93,7 @@ export default function Commits(props: RepoProps) {
         {c.notes && <p>{c.notes}</p>}
         <Skills skills={c.skills} />
         {!editor && (removing === c.id ? <div className="repo-group">
-          <strong>Delete this commit permanently?</strong>
+          <strong>{fromRoutine.has(c.id) ? "Delete this commit and its routine check-in?" : "Delete this commit permanently?"}</strong>
           <button onClick={() => setRemoving("")}>Cancel</button>
           <button className="primary" disabled={busy} onClick={async () => {
             if (await save("/commits/" + c.id, undefined, "DELETE")) setRemoving("");

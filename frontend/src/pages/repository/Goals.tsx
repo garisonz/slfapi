@@ -8,7 +8,16 @@ function issueFields(issue: Issue) {
   return { title, severity, notes, closed, milestone_id };
 }
 
+function useScrollToItem() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "center" });
+  }, [hash]);
+  return hash.slice(1);
+}
+
 export function Issues({ repo, save, busy }: RepoProps) {
+  const target = useScrollToItem();
   const [editor, setEditor] = useState("");
   const [filter, setFilter] = useState("all");
   const selected = repo.issues.find(i => i.id === editor);
@@ -45,7 +54,7 @@ export function Issues({ repo, save, busy }: RepoProps) {
         onClick={() => setFilter(s)}>{s[0].toUpperCase() + s.slice(1)}</button>)}
     </div>}
     {!visible.length && !editor && <Empty>{repo.issues.length ? "No issues match this filter." : "Track a problem you want to solve and link it to a milestone."}</Empty>}
-    {visible.map(i => <article key={i.id} className="repo-row">
+    {visible.map(i => <article key={i.id} id={i.id} aria-current={target === i.id ? "location" : undefined} className="repo-row">
       <div className="repo-meta">
         <span className="repo-badge">{i.closed ? "Closed" : "Open"}</span>
         <span>{i.severity} severity</span>
@@ -70,10 +79,7 @@ function goalFields(goal: Milestone) {
 export function Milestones({ repo, save, busy }: RepoProps) {
   const [editor, setEditor] = useState("");
   const selected = repo.milestones.find(m => m.id === editor);
-  const { hash } = useLocation();
-  useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "center" });
-  }, [hash]);
+  const target = useScrollToItem();
   return <>
     <div className="repo-line">
       <h2>Milestones <span>{repo.milestones.length}</span></h2>
@@ -102,12 +108,12 @@ export function Milestones({ repo, save, busy }: RepoProps) {
       const count = repo.commits.filter(c => c.milestone_ids.includes(m.id)).length;
       const open = repo.issues.filter(i => i.milestone_id === m.id && !i.closed).length;
       const update = (fields: Partial<Milestone>) => save("/milestones/" + m.id, { ...goalFields(m), ...fields }, "PUT");
-      return <article key={m.id} id={m.id} className="repo-row">
+      return <article key={m.id} id={m.id} aria-current={target === m.id ? "location" : undefined} className="repo-row">
         <div className="repo-meta">
           <span className="repo-badge">{m.completed ? "Completed" : "In progress"}</span>
           {m.target_date && <span>Target · {displayDate(m.target_date)}</span>}
-          {m.checklist.length > 0 && <span>{m.checklist.filter(t => t.done).length}/{m.checklist.length} tasks</span>}
-          <span>{count} commits · {open} open issues</span>
+          {m.checklist.length > 0 && <span>{m.checklist.filter(t => t.done).length}/{m.checklist.length} done</span>}
+          <span>{count} {count === 1 ? "commit" : "commits"} · {open} open {open === 1 ? "issue" : "issues"}</span>
         </div>
         <h3>{m.title}</h3>
         {m.checklist.length > 0 && <div className="repo-checks">

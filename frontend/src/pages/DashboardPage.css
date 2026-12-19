@@ -1,0 +1,104 @@
+.dashboard { overflow-wrap: anywhere; }
+.dashboard-start { background: var(--wash); border-radius: .625rem; margin-top: 1rem; padding: .875rem 1rem; }
+.dashboard-start .text-link, .dashboard > p .text-link { color: var(--ink); text-decoration: underline; }
+.day-picker, .dashboard h2, .reflection-actions, .reflection-actions span, .commit-branch {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.day-picker { margin: .75rem 0 1rem; font-size: .8125rem; color: var(--body); flex-wrap: wrap; }
+.day-picker button, .focus-list button {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  border-radius: .375rem;
+  color: var(--muted);
+}
+.day-picker button { border: 1px solid var(--line); background: white; padding-inline: .375rem; }
+.dashboard button:disabled { cursor: default; }
+.day-picker button:disabled { opacity: .4; }
+.day-picker button:enabled:hover, .focus-list button:hover { background: var(--wash); color: var(--ink); }
+.daily-grid, .work-grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.dash-panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: .75rem;
+  padding: 1.25rem;
+}
+.dashboard h2 { font-size: 1rem; }
+.dashboard h2 svg, .work-list a svg { color: var(--muted); }
+.focus-count, .commit-branch, .reflection-actions span { color: var(--muted); font-size: .75rem; }
+.dashboard :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  padding: .5625rem .75rem;
+  border-radius: .5rem;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 400;
+}
+.dashboard :is(input, textarea)::placeholder { color: var(--muted); }
+.add-focus { display: flex; gap: .5rem; margin-top: 1rem; }
+.focus-list { max-height: 19rem; overflow-y: auto; margin-top: .625rem; }
+.focus-list li, .focus-list label { display: flex; align-items: center; gap: .625rem; }
+.focus-list li { min-height: 2.625rem; padding: .25rem; }
+.focus-list li + li, .work-list li + li { border-top: 1px solid var(--line); }
+.focus-list label { cursor: pointer; flex: 1; min-width: 0; }
+.focus-list input { flex: none; width: 1.0625rem; height: 1.0625rem; accent-color: var(--accent); }
+.focus-list input:checked + span { text-decoration: line-through; color: var(--muted); }
+.reflection-question { display: block; margin: .875rem 0 .625rem; }
+.dashboard textarea { resize: vertical; min-height: 4.5rem; }
+.reflection-actions { margin-top: .75rem; justify-content: flex-end; gap: .875rem; }
+.quick-commit { margin-top: 1rem; }
+.quick-commit fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 6.25rem auto;
+  align-items: end;
+  gap: .75rem;
+  margin: 1rem 0 .5rem;
+}
+.quick-commit label { font-size: .8125rem; font-weight: 500; min-width: 0; }
+.quick-commit label > * { margin-top: .375rem; }
+.quick-commit button { min-height: 2.5625rem; }
+.commit-branch { font-family: var(--mono); }
+.dashboard .contributions { margin-top: 1.25rem; padding: 1.25rem; }
+.dashboard .contributions header span { color: var(--body); font-size: .8125rem; }
+.dashboard .calendar-scroll { direction: rtl; }
+.dashboard .contribution-calendar { direction: ltr; margin-right: auto; }
+@media (min-width: 83rem) {
+  .dashboard .contribution-calendar[data-months="12"] { grid-auto-columns: minmax(.875rem, 1fr); width: auto; }
+  .dashboard .contribution-calendar[data-months="12"] .day { width: 100%; }
+}
+.work-grid { margin-top: 1.25rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.work-list h2 { margin-bottom: .5rem; }
+.work-list a { display: flex; align-items: center; justify-content: space-between; padding: .875rem 0; gap: .625rem; }
+.work-list strong { color: var(--ink); font-weight: 550; }
+.work-list small { display: block; color: var(--muted); margin-top: .125rem; font-size: .75rem; }
+.work-list a:hover strong { text-decoration: underline; text-underline-offset: .1875rem; }
+.work-list time, .severity { color: var(--muted); font-size: .75rem; text-align: right; flex: none; max-width: 43%; }
+.severity { text-transform: capitalize; background: var(--wash); padding: .125rem .5rem; border-radius: .375rem; }
+.work-list .critical, .work-list .urgent { color: #a12e29; }
+.work-list .critical { background: #fff1ef; }
+.work-list .high { color: #8b4d0c; background: #fff5e5; }
+.work-list button { margin-top: .375rem; font-size: .8125rem; }
+@media (max-width: 74rem) {
+  .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .work-grid > :first-child { grid-column: 1 / -1; }
+  .daily-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick-commit fieldset { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 57rem) {
+  .daily-grid, .work-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .dash-panel, .dashboard .contributions { padding: 1rem; }
+  .daily-grid, .work-grid { gap: 1rem; }
+  .quick-commit fieldset { grid-template-columns: minmax(0, 1fr); }
+  .day-picker { font-size: .75rem; gap: .375rem; }
+  .dashboard :is(input:not([type="checkbox"]), select, textarea) { font-size: 1rem; }
+}

@@ -1,37 +1,74 @@
+import { PencilLine } from "lucide-react";
 import { useState } from "react";
 import Markdown from "react-markdown";
 import { Link } from "react-router";
 import { displayDate, splitSkills, type RepoProps, type Reflection } from "../../api/repository";
+import { useWorkspace } from "../../components/useWorkspace";
+import Contributions from "./Contributions";
 import { Editor, Empty, SkillField, Skills } from "./Controls";
 
 const template = "## Purpose\n\n\n## Philosophy\n\n\n## Principles\n\n- ";
 
 export function Readme({ repo, save, busy }: RepoProps) {
   const [editing, setEditing] = useState(false);
+  const { openDialog } = useWorkspace();
+  const path = "/pursuits/" + repo.id;
+  const release = repo.releases[0];
   return <>
-    <div className="repo-line">
-      <h2>README.md</h2>
-      {!editing && <button className="primary" onClick={() => setEditing(true)}>Edit README</button>}
+    <div className="readme-layout">
+      <article className="repo-card readme">
+        <header className="repo-line">
+          <h2>README.md</h2>
+          {!editing && <button className="plain" aria-label="Edit README" onClick={() => setEditing(true)}>
+            <PencilLine size={14} aria-hidden="true" /> Edit
+          </button>}
+        </header>
+        {editing ? <Editor busy={busy} label="Save README" cancel={() => setEditing(false)}
+          submit={async form => {
+            if (await save("/readme", { readme: form.get("readme"), skills: splitSkills(form.get("skills")) }, "PUT")) setEditing(false);
+          }}>
+          <label>README (Markdown)
+            <textarea className="md-input" name="readme" rows={12} maxLength={50000}
+              defaultValue={repo.readme || template} />
+          </label>
+          <small>Use ## for headings, **bold** for emphasis and - for lists.</small>
+          <SkillField skills={repo.skills} />
+        </Editor> : <div className="repo-markdown">
+          {repo.readme ? <Markdown skipHtml disallowedElements={["img"]} components={{ h1: "h2" }}>
+            {repo.readme}
+          </Markdown> : <>
+            <h2>Purpose</h2>
+            <p>{repo.objective || "What do you want to achieve?"}</p>
+            <h2>Principles</h2>
+            <p>Edit your README to describe the principles you’ll follow.</p>
+          </>}
+        </div>}
+      </article>
+      <aside className="readme-summary">
+        <section>
+          <div className="repo-line">
+            <h3>Skills</h3>
+            {!editing && <button className="plain" onClick={() => setEditing(true)}>Edit</button>}
+          </div>
+          {repo.skills.length ? <Skills skills={repo.skills} /> : <p>No skills listed yet.</p>}
+        </section>
+        <section>
+          <div className="repo-line">
+            <h3>Recent activity</h3><Link to={path + "/commits"}>All commits</Link>
+          </div>
+          {repo.commits.length ? repo.commits.slice(0, 3).map(commit =>
+            <p key={commit.id}>{commit.title} · {displayDate(commit.created_at)}</p>) : <p>No commits yet.</p>}
+        </section>
+        <section>
+          <h3>Latest release</h3>
+          {release ? <p><Link to={path + "/releases"}>{release.tag} · {release.title}</Link></p> : <p>No releases yet.</p>}
+        </section>
+        <button className="plain danger" disabled={busy} onClick={() => openDialog({ mode: "delete", pursuit: repo })}>
+          Delete pursuit repository
+        </button>
+      </aside>
     </div>
-    {editing ? <Editor busy={busy} label="Save README" cancel={() => setEditing(false)}
-      submit={async form => {
-        if (await save("/readme", { readme: form.get("readme"), skills: splitSkills(form.get("skills")) }, "PUT")) setEditing(false);
-      }}>
-      <label>README (Markdown)
-        <textarea className="md-input" name="readme" rows={12} maxLength={50000}
-          defaultValue={repo.readme || template} />
-      </label>
-      <small>Use ## for headings, **bold** for emphasis and - for lists.</small>
-      <SkillField skills={repo.skills} />
-    </Editor> : <>
-      {repo.readme ? <div className="repo-markdown">
-        <Markdown skipHtml disallowedElements={["img"]} components={{ h1: "h2" }}>{repo.readme}</Markdown>
-      </div> : <Empty>Use your README to describe why this pursuit matters, your philosophy, and the principles you’ll follow.</Empty>}
-      <div className="repo-row">
-        <h3>Skills</h3>
-        {repo.skills.length ? <Skills skills={repo.skills} /> : <p>Edit the README to add your skills.</p>}
-      </div>
-    </>}
+    <Contributions commits={repo.commits} />
   </>;
 }
 

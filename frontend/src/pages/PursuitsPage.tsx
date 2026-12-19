@@ -1,45 +1,19 @@
 import { ArrowUpRight, Pencil, Plus, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { statusLabels, type Pursuit } from "../api/pursuits";
-import { useAuth } from "../auth/AuthContext";
+import { statusLabels } from "../api/pursuits";
+import { useWorkspace } from "../components/useWorkspace";
 import Button from "../components/Button";
-import PursuitDialog, { type PursuitAction } from "../components/PursuitDialog";
 import "./PursuitsPage.css";
 
 export default function PursuitsPage() {
-  const { api } = useAuth();
-  const [pursuits, setPursuits] = useState<Pursuit[] | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [action, setAction] = useState<PursuitAction | null>(null);
-
-  useEffect(() => {
-    if (loadFailed) return;
-    const controller = new AbortController();
-    api<Pursuit[]>("/pursuits", { signal: controller.signal })
-      .then(rows => { if (!controller.signal.aborted) setPursuits(rows); })
-      .catch(() => { if (!controller.signal.aborted) setLoadFailed(true); });
-    return () => controller.abort();
-  }, [api, loadFailed]);
-
-  function finish(saved?: Pursuit) {
-    if (!pursuits || !action) return;
-    if (action.mode === "delete") {
-      setPursuits(pursuits.filter(p => p.id !== action.pursuit.id));
-    } else if (saved) {
-      setPursuits(action.mode === "create"
-        ? [saved, ...pursuits]
-        : pursuits.map(p => p.id === saved.id ? saved : p));
-    }
-    setAction(null);
-  }
+  const { pursuits, loadFailed, retry, openDialog } = useWorkspace();
 
   return (
     <section className="pursuits">
       <header>
         <h1>Pursuits</h1>
         {pursuits && (
-          <Button className="pursuit-button" onClick={() => setAction({ mode: "create" })}>
+          <Button className="pursuit-button" onClick={() => openDialog({ mode: "create" })}>
             <Plus size={16} aria-hidden="true" /> Create pursuit
           </Button>
         )}
@@ -47,7 +21,7 @@ export default function PursuitsPage() {
       {loadFailed ? (
         <p role="alert">
           Couldn’t load your pursuits.{" "}
-          <Button className="text-link" onClick={() => setLoadFailed(false)}>Try again</Button>
+          <Button className="text-link" onClick={retry}>Try again</Button>
         </p>
       ) : !pursuits ? (
         <p role="status">Loading pursuits…</p>
@@ -69,11 +43,11 @@ export default function PursuitsPage() {
               </div>
               <div className="pursuit-actions">
                 <Button aria-label={`Edit ${pursuit.name}`} title="Edit pursuit"
-                  onClick={() => setAction({ mode: "edit", pursuit })}>
+                  onClick={() => openDialog({ mode: "edit", pursuit })}>
                   <Pencil size={16} aria-hidden="true" />
                 </Button>
                 <Button aria-label={`Delete ${pursuit.name}`} title="Delete pursuit"
-                  onClick={() => setAction({ mode: "delete", pursuit })}>
+                  onClick={() => openDialog({ mode: "delete", pursuit })}>
                   <Trash2 size={16} aria-hidden="true" />
                 </Button>
               </div>
@@ -87,7 +61,6 @@ export default function PursuitsPage() {
           ))}
         </ul>
       )}
-      {action && <PursuitDialog action={action} onCancel={() => setAction(null)} onSuccess={finish} />}
     </section>
   );
 }

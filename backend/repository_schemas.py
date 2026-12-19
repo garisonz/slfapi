@@ -110,6 +110,7 @@ class Repository(PursuitResponse):
     active_branch: str
     branches: list[BranchOut]
     commits: list[CommitOut]
+    routine_commit_ids: list[UUID]
     issues: list[IssueOut]
     milestones: list[MilestoneOut]
     releases: list[ReleaseOut]

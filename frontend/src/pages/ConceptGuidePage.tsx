@@ -5,6 +5,7 @@ import "./ConceptGuidePage.css";
 
 const sections = {
   Pursuits: "/pursuits",
+  Routines: "/routines",
   Insights: "/insights",
   Profile: "/account",
 };
@@ -24,6 +25,13 @@ const concepts: Concept[] = [
     usage: "A dedicated space combining goals, skills, habits, notes, and activity history for one area of life.",
     example: "My reading pursuit includes a book list, notes, and one daily habit. I’ll read for ten minutes after breakfast.",
     section: "Pursuits",
+  },
+  {
+    name: "Routine",
+    meaning: "A habit you want to repeat",
+    usage: "Set a weekly target, choose rest days and check in after each session. Timed check-ins can also create commits.",
+    example: "I read for ten minutes on four mornings each week. Sunday is a rest day.",
+    section: "Routines",
   },
   {
     name: "Commit",

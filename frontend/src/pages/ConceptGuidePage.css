@@ -2,7 +2,7 @@
 .guide table {
   width: 100%;
   margin-top: 2.75rem;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--line);
   text-align: left;
   font-size: .875rem;
   line-height: 1.55;
@@ -21,7 +21,7 @@
 .guide thead th:first-child { width: 20%; }
 .guide thead th:nth-child(2) { width: 27%; }
 .guide tbody { border-bottom: 1px solid var(--line); }
-.guide .usage { color: #555; }
+.guide .usage { color: var(--body); }
 .guide .open { text-align: right; white-space: nowrap; padding-right: 0; }
 .guide button {
   display: inline-flex;
@@ -39,7 +39,7 @@
 .guide button:is(:active, [aria-expanded="true"]) { font-weight: 700; }
 .guide button[aria-expanded="true"] svg { transform: rotate(180deg); }
 .guide .example { background: var(--wash); padding: 1.25rem; }
-.guide .example p { margin: .375rem 0 .875rem; color: #444; max-width: 72ch; }
+.guide .example p { margin: .375rem 0 .875rem; color: var(--body); max-width: 72ch; }
 
 @container (max-width: 43rem) {
   .guide table, .guide tbody { display: block; }

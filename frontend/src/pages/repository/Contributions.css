@@ -1,0 +1,68 @@
+.contributions { margin-top: 1.5rem; padding: 1.5rem; }
+.contributions .repo-group { gap: .375rem .75rem; }
+.contributions p { margin-top: .25rem; font-size: .75rem; }
+.period {
+  display: flex;
+  border-radius: .5rem;
+  padding: 2px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+}
+.period button {
+  font-size: .75rem;
+  padding: 0 .625rem;
+  min-height: 1.5rem;
+  border: 0;
+  border-radius: .375rem;
+  color: var(--body);
+  background: transparent;
+  font-weight: 450;
+}
+.period button[aria-pressed="true"] {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0f172a12;
+}
+.calendar-layout {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 3px;
+  margin-top: 1.25rem;
+}
+.calendar-scroll { overflow-x: auto; }
+@media (max-width: 78rem) {
+  /* Open a scrollable year at the most recent week. Keep dates in chronological order. */
+  .calendar-scroll { direction: rtl; }
+  .contribution-calendar { direction: ltr; margin-right: auto; }
+}
+.contribution-calendar {
+  display: grid;
+  gap: 3px;
+  grid-template-rows: 1.25rem repeat(7, .875rem);
+  grid-auto-columns: .875rem;
+  align-items: center;
+  width: max-content;
+  padding: 0 1rem .375rem 0;
+  color: var(--muted);
+  font-size: .6875rem;
+  overflow-wrap: normal;
+}
+.weekdays {
+  display: grid;
+  grid-auto-rows: .875rem;
+  gap: calc(.875rem + 6px);
+  padding: calc(2.125rem + 6px) .3125rem 0 0;
+  text-align: right;
+  color: var(--muted);
+  font-size: .625rem;
+}
+.calendar-key { display: flex; justify-content: flex-end; align-items: center; gap: .25rem; font-size: .75rem; color: var(--muted); }
+.day { width: .875rem; height: .875rem; border-radius: 3px; background: #ebedf0; }
+.day[data-level="1"] { background: #cdced0; }
+.day[data-level="2"] { background: #999a9c; }
+.day[data-level="3"] { background: #707173; }
+.day[data-level="4"] { background: #404143; }
+@media (max-width: 40rem) {
+  .contributions { padding: 1rem; }
+  .period button { min-height: 2rem; }
+}

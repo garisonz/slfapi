@@ -2,44 +2,60 @@
 
 :root {
   font-family: "Inter Variable", "Helvetica Neue", Arial, sans-serif;
-  color: #0a0a0a;
-  background: #fff;
-  --ink: #0a0a0a;
-  --line: #e1e1e1;
-  --muted: #626262;
-  --wash: #f6f6f6;
+  color: var(--ink);
+  background: #fafafa;
+  --ink: #0f172a;
+  --body: #354761;
+  --muted: #60718b;
+  --line: #dfe7f1;
+  --wash: #f1f5f9;
+  --accent: #525252;
+  --accent-soft: #f1f1f1;
   --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: -.018em;
+  letter-spacing: -.01em;
   -webkit-font-smoothing: antialiased;
 }
 
-::selection { background: black; color: white; }
-:focus-visible { outline: 2px solid black; outline-offset: 3px; }
-button { cursor: pointer; }
-button:disabled { opacity: .6; cursor: wait; }
+::selection { background: #dedede; color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button, select { cursor: pointer; }
+button:disabled, select:disabled { opacity: .6; cursor: wait; }
 a, button, input { transition: background-color .15s, border-color .15s, color .15s; }
 svg { flex: none; stroke-width: 1.7; }
-h1, h2 { line-height: 1.1; font-weight: 590; text-wrap: balance; }
-h1 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); letter-spacing: -.05em; }
-h2 { font-size: clamp(1.125rem, 1rem + .4vw, 1.25rem); letter-spacing: -.035em; }
-p { line-height: 1.6; color: var(--muted); }
-section > p { margin-top: 1rem; max-width: 56ch; }
+h1, h2 { line-height: 1.3; font-weight: 600; text-wrap: balance; color: var(--ink); }
+h1 { font-size: 1.75rem; letter-spacing: -.035em; }
+h2 { font-size: 1.125rem; letter-spacing: -.03em; }
+p { line-height: 1.55; color: var(--muted); }
+section > p { margin-top: .75rem; max-width: 56ch; }
 .brand {
   display: inline-flex;
-  gap: .35rem;
+  gap: .625rem;
   align-items: center;
-  font-size: 1.375rem;
+  color: var(--ink);
+  font-size: 1.125rem;
   line-height: 1;
-  font-weight: 800;
-  letter-spacing: -.065em;
+  font-weight: 700;
+  letter-spacing: -.04em;
 }
-.brand span {
+.brand svg { color: var(--accent); stroke-width: 2; }
+.primary, .pursuit-button, .auth-page [type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  min-height: 2.25rem;
+  padding: .375rem .8125rem;
+  border: 1px solid var(--accent);
+  border-radius: .5rem;
+  background: var(--accent);
   color: white;
-  background: black;
-  font: 600 .75rem/1 var(--mono);
-  letter-spacing: .04em;
-  padding: .245rem .3rem;
-  border-radius: .2rem;
+  font-size: .75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.primary:hover, .pursuit-button:hover, .auth-page [type="submit"]:hover {
+  background: #383838;
+  border-color: #383838;
 }
 .eyebrow {
   display: block;
@@ -81,12 +97,12 @@ section > .text-link { margin-top: 2rem; font-size: .9rem; }
   height: 3rem;
   padding: 0 .875rem;
   border-radius: .5rem;
-  border: 1px solid #cfcfcf;
+  border: 1px solid var(--line);
   font-size: 1rem;
   background: white;
 }
 .auth-page input:hover { border-color: #999; }
-.auth-page input:focus { outline: 1px solid black; outline-offset: 0; border-color: black; }
+.auth-page input:focus { outline: 1px solid var(--accent); outline-offset: 0; border-color: var(--ink); }
 .auth-page input::placeholder { color: #737373; font-size: .9rem; }
 .password-input { position: relative; }
 .password-input input { padding-right: 3rem; }
@@ -99,79 +115,21 @@ section > .text-link { margin-top: 2rem; font-size: .9rem; }
   color: var(--muted);
   border-radius: .5rem;
 }
-.password-input button:hover { color: black; }
+.password-input button:hover { color: var(--ink); }
 .form-hint { margin-top: .5rem; font-size: .8125rem; }
 .auth-page [type="submit"] {
   width: 100%;
   margin-top: 1.625rem;
   min-height: 3rem;
-  border: 1px solid black;
-  background: black;
-  color: white;
-  border-radius: .5rem;
   font-size: .9375rem;
-  font-weight: 550;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .625rem;
-}
-.auth-page [type="submit"]:hover { background: #292929; }
-.auth-page [type="submit"]:is(:active, :disabled) {
-  background: white;
-  color: var(--ink);
-  font-weight: 700;
 }
 .form-footer { margin-top: 1.625rem; text-align: center; font-size: .875rem; }
-.form-footer a { font-weight: 600; color: black; }
-
-/* Workspace navigation */
-.breadcrumbs { margin-bottom: 1rem; font-size: .875rem; }
-.breadcrumbs ol, .breadcrumbs li {
-  display: flex;
-  align-items: center;
-  gap: .625rem;
-}
-.breadcrumbs ol { flex-wrap: wrap; }
-.breadcrumbs a { display: inline-block; padding-block: .5rem; color: var(--muted); }
-.breadcrumbs a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.breadcrumbs svg { color: var(--muted); }
-.breadcrumbs [aria-current="page"] { font-weight: 700; }
-
-/* Overview */
-.eyebrow + h1 { margin-top: .875rem; }
-.overview-links, .account-details, .reflection h2 {
-  margin-top: clamp(2.5rem, 6vw, 4.5rem);
-  border-top: 1px solid var(--ink);
-}
-.overview-links a {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: clamp(1rem, 3.5vw, 3.5rem);
-  padding: clamp(1.625rem, 3vw, 2.5rem) .25rem;
-  border-bottom: 1px solid var(--line);
-}
-.overview-links .index { font: .8125rem var(--mono); color: var(--muted); }
-.overview-links p { margin-top: .5rem; font-size: .9375rem; }
-.open-link {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  transition: border-color .15s;
-}
-.overview-links a:is(:hover, :focus-visible) .open-link { border-color: var(--ink); }
-.overview-links a:active h2 { font-weight: 700; }
+.form-footer a { font-weight: 600; color: var(--ink); }
 
 /* Private pages */
-.reflection h2 {
-  padding-top: 2rem;
-  font-size: clamp(1.25rem, 1.125rem + .5vw, 1.5rem);
-  font-weight: 450;
-  line-height: 1.3;
+.account-details {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--line);
 }
 .account-details div {
   display: grid;
@@ -186,8 +144,5 @@ section > .text-link { margin-top: 2rem; font-size: .9rem; }
 
 @media (max-width: 36rem) {
   .account-details div { grid-template-columns: 1fr; }
-  .overview-links a { padding-inline: 0; gap: .875rem; }
-  .overview-links p { font-size: .875rem; }
-  .open-link { width: 2rem; }
   .eyebrow { font-size: .6875rem; }
 }

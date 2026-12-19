@@ -7,7 +7,7 @@ function History({ repo, branch }: { repo: Repository; branch: string }) {
   const commits = onBranch(repo, branch);
   return <section>
     <h3>{branch}</h3>
-    <p>{commits.length} commits · {commits.reduce((sum, c) => sum + c.duration, 0)} min</p>
+    <p>{commits.length} {commits.length === 1 ? "commit" : "commits"} · {commits.reduce((sum, c) => sum + c.duration, 0)} min</p>
     {commits.map(c => <div key={c.id}><code>{c.hash}</code> {c.title} · {c.duration} min</div>)}
   </section>;
 }

@@ -1,7 +1,7 @@
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, String, Text, UniqueConstraint, Uuid, func
+from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, Index, String, Text, UniqueConstraint, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -71,6 +71,7 @@ class Milestone(RepositoryEntry, Base):
     target_date: Mapped[date | None]
     checklist: Mapped[list[dict]] = mapped_column(JSON)
     completed: Mapped[bool]
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Commit(RepositoryEntry, Base):
@@ -114,3 +115,47 @@ class Reflection(RepositoryEntry, Base):
     kind: Mapped[str] = mapped_column(String(16))
     body: Mapped[str] = mapped_column(Text)
     parent_id: Mapped[UUID | None] = mapped_column(ForeignKey("reflections.id", ondelete="CASCADE"))
+
+
+class FocusItem(Base):
+    __tablename__ = "focus_items"
+    __table_args__ = (Index("ix_focus_items_user_day", "user_id", "day"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    day: Mapped[date]
+    title: Mapped[str] = mapped_column(String(180))
+    done: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
+
+class DailyReflection(Base):
+    __tablename__ = "daily_reflections"
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    day: Mapped[date] = mapped_column(primary_key=True)
+    body: Mapped[str] = mapped_column(Text)
+
+
+class Routine(RepositoryEntry, Base):
+    __tablename__ = "routines"
+
+    title: Mapped[str] = mapped_column(String(180))
+    # A null target means every non-rest day. A null duration means check-ins only.
+    weekly_target: Mapped[int | None]
+    rest_days: Mapped[list[int]] = mapped_column(JSON)
+    duration: Mapped[int | None]
+    skills: Mapped[list[str]] = mapped_column(JSON)
+    paused: Mapped[bool] = mapped_column(default=False)
+
+
+class RoutineCheck(Base):
+    __tablename__ = "routine_checks"
+    __table_args__ = (UniqueConstraint("routine_id", "day"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    routine_id: Mapped[UUID] = mapped_column(ForeignKey("routines.id", ondelete="CASCADE"))
+    day: Mapped[date]
+    commit_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("commits.id", ondelete="CASCADE"), unique=True
+    )

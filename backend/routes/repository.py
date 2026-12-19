@@ -1,16 +1,17 @@
 """Private repository operations. Every lookup starts with an owned pursuit."""
 import secrets
+from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
 import repository_schemas as schema
 from auth import CurrentUser
 from database import Db
-from models import Branch, Commit, Issue, Milestone, Pursuit, Reflection, Release
+from models import Branch, Commit, Issue, Milestone, Pursuit, Reflection, Release, RoutineCheck
 from schemas import PursuitResponse
 
 router = APIRouter(prefix="/api/v1", tags=["repositories"])
@@ -59,6 +60,8 @@ def repository(pursuit: Owned, db: Db):
         "active_branch": pursuit.active_branch,
         "branches": rows(db, pursuit, Branch),
         "commits": rows(db, pursuit, Commit),
+        "routine_commit_ids": db.scalars(select(RoutineCheck.commit_id).join(Commit)
+                                         .where(Commit.pursuit_id == pursuit.id)).all(),
         "issues": rows(db, pursuit, Issue),
         "milestones": rows(db, pursuit, Milestone),
         "releases": rows(db, pursuit, Release),
@@ -133,13 +136,17 @@ def read_commit(entry_id: UUID, pursuit: Owned, db: Db):
     return find(db, pursuit, Commit, entry_id)
 
 
-@repo.post("/commits", response_model=schema.CommitOut, status_code=201)
-def create_commit(payload: schema.CommitWrite, pursuit: Owned, db: Db):
+def new_commit(db, pursuit, payload: schema.CommitWrite):
     fields = commit_fields(db, pursuit, payload)
     short_hash = secrets.token_hex(4)[:7]
     while db.scalar(select(Commit.id).where(Commit.pursuit_id == pursuit.id, Commit.hash == short_hash)):
         short_hash = secrets.token_hex(4)[:7]
-    return save(db, Commit(pursuit_id=pursuit.id, hash=short_hash, **fields))
+    return Commit(pursuit_id=pursuit.id, hash=short_hash, **fields)
+
+
+@repo.post("/commits", response_model=schema.CommitOut, status_code=201)
+def create_commit(payload: schema.CommitWrite, pursuit: Owned, db: Db):
+    return save(db, new_commit(db, pursuit, payload))
 
 
 @repo.put("/commits/{entry_id}", response_model=schema.CommitOut)
@@ -152,7 +159,9 @@ def edit_commit(entry_id: UUID, payload: schema.CommitWrite, pursuit: Owned, db:
 
 @repo.delete("/commits/{entry_id}", status_code=204)
 def delete_commit(entry_id: UUID, pursuit: Owned, db: Db):
-    db.delete(find(db, pursuit, Commit, entry_id))
+    entry = find(db, pursuit, Commit, entry_id)
+    db.execute(delete(RoutineCheck).where(RoutineCheck.commit_id == entry.id))
+    db.delete(entry)
     db.commit()
     return Response(status_code=204)
 
@@ -179,7 +188,12 @@ def write_milestone(db, payload, milestone):
     milestone.title = payload.title
     milestone.target_date = payload.target_date
     milestone.checklist = [task.model_dump() for task in payload.checklist]
-    milestone.completed = all(task.done for task in payload.checklist) if payload.checklist else payload.completed
+    completed = all(task.done for task in payload.checklist) if payload.checklist else payload.completed
+    if completed and not milestone.completed:
+        milestone.completed_at = datetime.now(UTC)
+    elif not completed:
+        milestone.completed_at = None
+    milestone.completed = completed
     return save(db, milestone)
 
 
